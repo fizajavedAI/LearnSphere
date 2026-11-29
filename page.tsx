@@ -1,121 +1,124 @@
 import Link from "next/link";
-import { Compass, HeartHandshake, Lightbulb, ShieldCheck, Target, Users } from "lucide-react";
+import { Award, CheckCircle2, Search, XCircle } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
-import { getCurrentUserProfile } from "@/lib/data";
+import { getCertificateByCode, getCurrentUserProfile } from "@/lib/data";
 
-const VALUES = [
-  {
-    icon: Target,
-    title: "Structured Mastery",
-    description: "Every course follows clear learning objectives, progressive modules, and verified assessments.",
-  },
-  {
-    icon: Lightbulb,
-    title: "Active Practice",
-    description: "Learners retain more by building projects, solving quizzes, and writing notes alongside lessons.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Earned Credibility",
-    description: "Certificates are only awarded when required lessons and assessments are genuinely completed.",
-  },
-  {
-    icon: HeartHandshake,
-    title: "Accessible Education",
-    description: "High-contrast typography, light/dark modes, and responsive layouts across every device.",
-  },
-];
+export default async function VerifyCertificatePage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ certificateId: string }>;
+  searchParams: Promise<{ code?: string }>;
+}) {
+  const { certificateId } = await params;
+  const sp = await searchParams;
+  const lookupCode = (sp.code || (certificateId !== "demo" ? certificateId : "")).trim().toUpperCase();
 
-const TEAM = [
-  { name: "Dr. Elena Vance (Demo Profile)", role: "Head of Curriculum & CS", focus: "Programming & Systems" },
-  { name: "Prof. Marcus Chen (Demo Profile)", role: "AI Research Lead", focus: "Machine Learning & Ethics" },
-  { name: "Maya Lin (Demo Profile)", role: "Principal Design Educator", focus: "UI/UX & Accessibility" },
-];
-
-export default async function AboutPage() {
-  const { profile } = await getCurrentUserProfile();
+  const [{ profile }, certificate] = await Promise.all([
+    getCurrentUserProfile(),
+    lookupCode ? getCertificateByCode(lookupCode) : Promise.resolve(null),
+  ]);
 
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar profile={profile} />
-      <main className="flex-1">
-        <section className="py-16 sm:py-20 bg-white dark:bg-slate-900/50 border-b border-slate-200 dark:border-slate-800">
-          <div className="mx-auto max-w-4xl px-4 sm:px-6 text-center space-y-4">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 dark:bg-blue-950/60 px-3.5 py-1 text-xs font-semibold text-brand-blue">
-              <Compass className="h-3.5 w-3.5" />
-              About LearnSphere
-            </span>
-            <h1 className="text-3xl sm:text-4xl font-extrabold text-brand-navy dark:text-white">
-              Empowering Modern Learners With Clarity and Structure
+      <main className="flex-1 py-14 sm:py-20">
+        <div className="mx-auto max-w-2xl px-4 sm:px-6 space-y-8">
+          <div className="text-center space-y-3">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 dark:bg-blue-950/60 text-brand-blue">
+              <Award className="h-7 w-7" />
+            </div>
+            <h1 className="text-3xl font-extrabold text-brand-navy dark:text-white">
+              Certificate Verification
             </h1>
-            <p className="text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-              LearnSphere was designed around a simple belief: online education works best when curated video instruction, practical checkpoints, and measurable outcomes live together in one calm workspace.
+            <p className="text-sm text-slate-600 dark:text-slate-400">
+              Verify the authenticity of any LearnSphere course completion certificate by entering its unique ID.
             </p>
           </div>
-        </section>
 
-        <section className="py-16 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="surface-card p-8 space-y-3">
-            <h2 className="text-xl font-bold text-brand-navy dark:text-white">Our Mission</h2>
-            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              To make high-rigor technical, analytical, and creative education accessible to learners everywhere through thoughtfully structured digital classrooms and verifiable achievement credentials.
-            </p>
-          </div>
-          <div className="surface-card p-8 space-y-3">
-            <h2 className="text-xl font-bold text-brand-navy dark:text-white">Our Vision</h2>
-            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              A world where every motivated student—regardless of geography—can build demonstrable competence, collaborate with passionate instructors, and lead tomorrow&apos;s innovations.
-            </p>
-          </div>
-        </section>
+          <form method="GET" action="/verify/lookup" className="surface-card p-4 flex flex-col sm:flex-row gap-3">
+            <input
+              type="text"
+              name="code"
+              defaultValue={lookupCode}
+              placeholder="Enter Certificate ID (e.g. LS-2026-A1B2C3D4)"
+              className="input-field font-mono flex-1"
+              required
+            />
+            <button type="submit" className="btn-primary whitespace-nowrap">
+              <Search className="h-4 w-4" />
+              Verify ID
+            </button>
+          </form>
 
-        <section className="py-12 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl font-bold text-brand-navy dark:text-white mb-6">
-            Core Values &amp; Learning Philosophy
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {VALUES.map((v) => {
-              const Icon = v.icon;
-              return (
-                <div key={v.title} className="surface-card p-6 space-y-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/60 text-brand-blue">
-                    <Icon className="h-5 w-5" />
+          {lookupCode ? (
+            certificate ? (
+              <div className="surface-card p-8 border-emerald-200 dark:border-emerald-800 space-y-6">
+                <div className="flex items-center gap-3 text-brand-success">
+                  <CheckCircle2 className="h-7 w-7 shrink-0" />
+                  <div>
+                    <h2 className="text-lg font-bold">Valid LearnSphere Certificate</h2>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      Issued after verified lesson and quiz completion.
+                    </p>
                   </div>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white">{v.title}</h3>
-                  <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">{v.description}</p>
                 </div>
-              );
-            })}
-          </div>
-        </section>
 
-        <section className="py-14 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2 mb-6">
-            <Users className="h-5 w-5 text-brand-violet" />
-            <h2 className="text-2xl font-bold text-brand-navy dark:text-white">
-              Academic Leadership (Demo Team)
-            </h2>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {TEAM.map((member) => (
-              <div key={member.name} className="surface-card p-6 space-y-2">
-                <div className="h-12 w-12 rounded-2xl bg-brand-navy dark:bg-brand-blue text-white flex items-center justify-center font-bold text-sm">
-                  {member.name.slice(0, 2).toUpperCase()}
-                </div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white pt-2">{member.name}</h3>
-                <p className="text-xs font-semibold text-brand-blue">{member.role}</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400">Focus: {member.focus}</p>
+                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-100 dark:border-slate-800 text-sm">
+                  <div>
+                    <dt className="text-xs text-slate-500">Certificate ID</dt>
+                    <dd className="font-mono font-bold text-slate-900 dark:text-white mt-0.5">
+                      {certificate.certificate_code}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-slate-500">Issued Date</dt>
+                    <dd className="font-semibold text-slate-900 dark:text-white mt-0.5">
+                      {new Date(certificate.issued_at).toLocaleDateString()}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-slate-500">Recipient</dt>
+                    <dd className="font-semibold text-slate-900 dark:text-white mt-0.5">
+                      {certificate.student_name}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-slate-500">Instructor</dt>
+                    <dd className="font-semibold text-slate-900 dark:text-white mt-0.5">
+                      {certificate.instructor_name}
+                    </dd>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <dt className="text-xs text-slate-500">Course Completed</dt>
+                    <dd className="text-base font-bold text-brand-navy dark:text-blue-300 mt-0.5">
+                      {certificate.course_title}
+                    </dd>
+                  </div>
+                </dl>
               </div>
-            ))}
-          </div>
-
-          <div className="mt-12 text-center">
-            <Link href="/courses" className="btn-primary">
-              Browse the Course Catalog
-            </Link>
-          </div>
-        </section>
+            ) : (
+              <div className="surface-card p-8 text-center space-y-3">
+                <XCircle className="h-10 w-10 text-red-500 mx-auto" />
+                <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                  Certificate Not Found
+                </h2>
+                <p className="text-sm text-slate-600 dark:text-slate-400">
+                  No verified certificate matched ID <span className="font-mono font-semibold">{lookupCode}</span>.
+                </p>
+              </div>
+            )
+          ) : (
+            <div className="surface-card p-6 text-center text-xs text-slate-500 dark:text-slate-400">
+              Enter a certificate code above or open a verification link from your{" "}
+              <Link href="/dashboard/certificates" className="text-brand-blue hover:underline">
+                Certificates Dashboard
+              </Link>
+              .
+            </div>
+          )}
+        </div>
       </main>
       <Footer />
     </div>

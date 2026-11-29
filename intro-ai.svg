@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" fill="#0F172A"/>
+  <circle cx="400" cy="225" r="170" fill="#8B5CF6" fill-opacity="0.14"/>
+  <circle cx="400" cy="225" r="115" stroke="#3B82F6" stroke-opacity="0.35" stroke-width="2" stroke-dasharray="8 8"/>
+  <line x1="210" y1="150" x2="350" y2="225" stroke="#3B82F6" stroke-width="2.5" stroke-opacity="0.7"/>
+  <line x1="210" y1="225" x2="350" y2="225" stroke="#8B5CF6" stroke-width="2.5" stroke-opacity="0.7"/>
+  <line x1="210" y1="300" x2="350" y2="225" stroke="#3B82F6" stroke-width="2.5" stroke-opacity="0.7"/>
+  <line x1="450" y1="225" x2="590" y2="165" stroke="#8B5CF6" stroke-width="2.5" stroke-opacity="0.7"/>
+  <line x1="450" y1="225" x2="590" y2="285" stroke="#3B82F6" stroke-width="2.5" stroke-opacity="0.7"/>
+  <circle cx="210" cy="150" r="22" fill="#172554" stroke="#3B82F6" stroke-width="3"/>
+  <circle cx="210" cy="225" r="22" fill="#172554" stroke="#8B5CF6" stroke-width="3"/>
+  <circle cx="210" cy="300" r="22" fill="#172554" stroke="#3B82F6" stroke-width="3"/>
+  <circle cx="400" cy="225" r="52" fill="#172554" stroke="#8B5CF6" stroke-width="4"/>
+  <text x="400" y="238" text-anchor="middle" fill="#F8FAFC" font-family="Inter, system-ui, sans-serif" font-size="34" font-weight="700">AI</text>
+  <circle cx="590" cy="165" r="24" fill="#172554" stroke="#16A34A" stroke-width="3"/>
+  <circle cx="590" cy="285" r="24" fill="#172554" stroke="#3B82F6" stroke-width="3"/>
+</svg>
